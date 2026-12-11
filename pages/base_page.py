@@ -1,7 +1,7 @@
 """Базовый класс Page Object для всех страниц приложения."""
 
 from selenium.webdriver.remote.webdriver import WebDriver
-from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support.ui import Select, WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.remote.webelement import WebElement
 
@@ -49,6 +49,20 @@ class BasePage:
         element = self.find(locator, timeout)
         element.clear()
         element.send_keys(text)
+
+    def select_by_value(self, locator: tuple, value: str, timeout: int = DEFAULT_TIMEOUT) -> None:
+        """Выбрать опцию в <select> по value."""
+        Select(self.find(locator, timeout)).select_by_value(value)
+
+    def find_all(self, locator: tuple, timeout: int = DEFAULT_TIMEOUT) -> list:
+        """Дождаться появления хотя бы одного элемента и вернуть все найденные."""
+        return WebDriverWait(self.driver, timeout).until(
+            EC.presence_of_all_elements_located(locator)
+        )
+
+    def wait_for_url_change(self, old_url: str, timeout: int = DEFAULT_TIMEOUT) -> bool:
+        """Дождаться, пока URL станет отличаться от old_url."""
+        return WebDriverWait(self.driver, timeout).until(lambda d: d.current_url != old_url)
 
     def get_text(self, locator: tuple, timeout: int = DEFAULT_TIMEOUT) -> str:
         """Получить текст элемента с ожиданием видимости."""

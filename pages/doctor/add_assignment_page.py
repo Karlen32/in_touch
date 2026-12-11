@@ -1,10 +1,21 @@
 """Page Object для формы создания/редактирования задания и списка заданий врача."""
 
 from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
 from pages.base_page import BasePage
 from locators.add_assignment_locators import AddAssignmentLocators
 from locators.edit_delete_assignment_locators import EditDeleteAssignmentLocators
 from utils.config import Doctor
+
+
+def _xpath_literal(text: str) -> str:
+    """Безопасно вставить строку в XPath (с учётом кавычек внутри текста)."""
+    if "'" not in text:
+        return f"'{text}'"
+    if '"' not in text:
+        return f'"{text}"'
+    parts = text.split("'")
+    return "concat(" + ", \"'\", ".join(f"'{p}'" for p in parts) + ")"
 
 
 class AddAssignmentPage(BasePage):
@@ -31,18 +42,19 @@ class AddAssignmentPage(BasePage):
 
     def select_type(self, type_value: str) -> None:
         """Выбрать тип задания (lesson, exercise, study)."""
-        self.click(AddAssignmentLocators.TYPE_DROPDOWN)
-        self.click(AddAssignmentLocators.TYPE_OPTIONS[type_value])
+        self.select_by_value(AddAssignmentLocators.TYPE_DROPDOWN, type_value)
+
+    def select_language(self, language_code: str) -> None:
+        """Выбрать язык по коду (en, fr, ...)."""
+        self.select_by_value(AddAssignmentLocators.LANGUAGE_DROPDOWN, language_code)
 
     def select_language_english(self) -> None:
         """Выбрать язык English."""
-        self.click(AddAssignmentLocators.LANGUAGE_DROPDOWN)
-        self.click(AddAssignmentLocators.LANGUAGE_OPTION_ENGLISH)
+        self.select_language("en")
 
     def select_language_french(self) -> None:
         """Выбрать язык French."""
-        self.click(AddAssignmentLocators.LANGUAGE_DROPDOWN)
-        self.click(AddAssignmentLocators.LANGUAGE_OPTION_FRENCH)
+        self.select_language("fr")
 
     def add_open_question(self, text: str) -> None:
         """Добавить открытый вопрос."""
@@ -134,13 +146,6 @@ class AddAssignmentPage(BasePage):
         """Нажать Save as Draft."""
         self.click(AddAssignmentLocators.SAVE_AS_DRAFT_BUTTON)
 
-    def wait_for_url_change(self, old_url: str, timeout: int = 10) -> None:
-        """Дождаться изменения URL (после сохранения)."""
-        from selenium.webdriver.support.ui import WebDriverWait
-        WebDriverWait(self.driver, timeout).until(
-            lambda d: d.current_url != old_url
-        )
-
     # --- Поток создания задания (одним вызовом) ---
     def create_full_assignment(
         self,
@@ -190,24 +195,14 @@ class AddAssignmentPage(BasePage):
         """Перейти в раздел My Tasks."""
         self.click(EditDeleteAssignmentLocators.MY_TASKS_BUTTON)
 
-    def wait_for_assignment_tiles(self, timeout: int = 5) -> None:
+    def wait_for_assignment_tiles(self, timeout: int = 10) -> None:
         """Дождаться появления карточек заданий на странице My Tasks."""
-        from selenium.webdriver.support.ui import WebDriverWait
-        from selenium.webdriver.support import expected_conditions as EC
-        WebDriverWait(self.driver, timeout).until(
-            EC.presence_of_all_elements_located((By.CSS_SELECTOR, ".assignment-tile"))
-        )
+        self.find_all(EditDeleteAssignmentLocators.ASSIGNMENT_TILE, timeout=timeout)
 
-    def click_edit_first_assignment(self) -> None:
-        """Нажать Edit у первого задания в списке."""
-        edit_buttons = self.driver.find_elements(*EditDeleteAssignmentLocators.EDIT_BUTTON)
-        assert edit_buttons, "Нет кнопок редактирования"
-        from selenium.webdriver.support.ui import WebDriverWait
-        from selenium.webdriver.support import expected_conditions as EC
-        WebDriverWait(self.driver, 5).until(
-            EC.element_to_be_clickable(edit_buttons[0])
-        )
-        edit_buttons[0].click()
+    def click_edit_first_assignment(self, timeout: int = 10) -> None:
+        """Нажать Edit у первого задания в списке (с ожиданием загрузки списка)."""
+        self.find_all(EditDeleteAssignmentLocators.EDIT_BUTTON, timeout=timeout)
+        self.click(EditDeleteAssignmentLocators.EDIT_BUTTON, timeout=timeout)
 
     def append_title_and_description(self, title_append: str, description_append: str) -> None:
         """Дописать к заголовку и описанию без очистки (для редактирования)."""
@@ -226,14 +221,33 @@ class AddAssignmentPage(BasePage):
         """Дождаться перехода на страницу заданий (HEAD_URL)."""
         self.wait_for_url_contains(Doctor.HEAD_URL, timeout=timeout)
 
-    def delete_assignment_by_title(self, title_text: str) -> None:
-        """Найти карточку задания по заголовку и удалить (подтвердить удаление)."""
-        assignment_card = self.driver.find_element(
+    @staticmethod
+    def _card_by_title_prefix(title_prefix: str) -> tuple:
+        """Карточка задания, чей заголовок начинается с title_prefix.
+
+        По префиксу, а не по точному совпадению: после test_edit_homework
+        к заголовку дописывается " edited".
+        """
+        return (
             By.XPATH,
-            f"//div[contains(@class, 'assignment-tile')][.//h3[normalize-space()='{title_text}']]"
+            "//div[contains(@class, 'assignment-tile')]"
+            f"[.//h3[starts-with(normalize-space(), {_xpath_literal(title_prefix)})]]",
         )
-        delete_btn = assignment_card.find_element(
-            *EditDeleteAssignmentLocators.DELETE_BUTTON_IN_CARD
-        )
-        delete_btn.click()
+
+    def has_assignment_with_title(self, title_prefix: str) -> bool:
+        """Есть ли в списке задание с таким заголовком (без ожидания)."""
+        return bool(self.driver.find_elements(*self._card_by_title_prefix(title_prefix)))
+
+    def delete_assignment_by_title(self, title_prefix: str, timeout: int = 10) -> None:
+        """Удалить первое задание, чей заголовок начинается с title_prefix,
+        подтвердить удаление и дождаться, пока карточка исчезнет из списка."""
+        locator = self._card_by_title_prefix(title_prefix)
+        card = self.find(locator)
+        before = len(self.driver.find_elements(*locator))
+
+        card.find_element(*EditDeleteAssignmentLocators.DELETE_BUTTON_IN_CARD).click()
         self.click(EditDeleteAssignmentLocators.CONFIRM_DELETE_BUTTON, timeout=5)
+
+        WebDriverWait(self.driver, timeout).until(
+            lambda d: len(d.find_elements(*locator)) < before
+        )

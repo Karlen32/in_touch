@@ -5,6 +5,9 @@ from locators.login_locators import LoginLocators
 from utils.config import Urls
 from utils.credentials import Credentials
 
+# Красная рамка поля с ошибкой: браузер может вернуть rgb(...) или rgba(..., 1)
+_ERROR_BORDER_COLORS = ("rgb(255, 0, 0)", "rgba(255, 0, 0, 1)")
+
 
 class LoginPage(BasePage):
     """Страница авторизации (логин)."""
@@ -48,15 +51,21 @@ class LoginPage(BasePage):
 
     def is_email_error_highlighted(self) -> bool:
         """Проверить, что у поля email красная рамка (ошибка валидации)."""
-        element = self.find(LoginLocators.EMAIL_INPUT)
-        border_color = element.value_of_css_property("border-color")
-        return border_color in ("rgb(255, 0, 0)", "#FF0000", "rgb(255, 0, 0)")
+        return self._has_error_border(LoginLocators.EMAIL_INPUT)
 
     def is_password_error_highlighted(self) -> bool:
         """Проверить, что у поля пароля красная рамка."""
-        element = self.find(LoginLocators.PASSWORD_INPUT)
-        border_color = element.value_of_css_property("border-color")
-        return border_color in ("rgb(255, 0, 0)", "#FF0000", "rgb(255, 0, 0)")
+        return self._has_error_border(LoginLocators.PASSWORD_INPUT)
+
+    def _has_error_border(self, locator: tuple) -> bool:
+        # border-color — сокращённое свойство, его значение в разных браузерах не гарантировано;
+        # проверяем конкретную сторону рамки.
+        color = self.find(locator).value_of_css_property("border-top-color")
+        return color in _ERROR_BORDER_COLORS
+
+    def expect_logout_button_clickable(self, timeout: int = 10) -> None:
+        """Дождаться, пока кнопка Logout станет кликабельной (онбординг закрыт)."""
+        self.find_clickable(LoginLocators.BUTTON_LOGOUT, timeout=timeout)
 
     def logout(self) -> None:
         """Выйти из системы (клик по кнопке Logout)."""

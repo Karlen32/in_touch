@@ -1,9 +1,7 @@
-import random
-
 class ClientsPagetexts:
 
     FIRST_NAME_TEXT = "Tester Testerov"
-    EMAIL_TEXT = f"test_{random.randint(1000000000, 9999999999)}@gmail.com"
+    # Email клиента генерируется в тесте: helpers.generators.unique_email()
     ABOUT_CLIENT_TEXT = "Depression"
 
     DELETE_CONFIRM_TEXT_1 = "Are you sure you want to delete this client?"
