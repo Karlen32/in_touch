@@ -1,8 +1,12 @@
+import os
+
+
 class Urls:
-    BASE_URL = "https://test24.intouch.care"
+    # Стенд можно переопределить без правки кода:
+    #   INTOUCH_BASE_URL=https://staging.example.com pytest
+    BASE_URL = os.getenv("INTOUCH_BASE_URL", "https://test24.intouch.care").rstrip("/")
     LOGIN_URL = f"{BASE_URL}/login"
     RESET_PASSWORD_URL = f"{BASE_URL}/password-reset-requested"
-    
 
 
 class Doctor:
@@ -15,16 +19,12 @@ class Doctor:
     ADD_CLIENT_URL = f"{BASE}/add-client"
 
     @staticmethod
-    def assignment_by_id(assignment_id: int):
+    def assignment_by_id(assignment_id: int) -> str:
         return f"{Doctor.HEAD_URL}/{assignment_id}"
 
     @staticmethod
-    def client_by_id(client_id: int):
+    def client_by_id(client_id: int) -> str:
         return f"{Doctor.CLIENTS_URL}/{client_id}"
-    
-    @staticmethod
-    def diary_by_id(diary_id: int):
-        return f"{Doctor.DIARY_URL}/{diary_id}"
 
 
 class Client:
@@ -36,11 +36,11 @@ class Client:
     CREATE_DIARY_URL = f"{DIARY_URL}/create"
 
     @staticmethod
-    def diary_by_id(diary_id: int):
+    def diary_by_id(diary_id: int) -> str:
         return f"{Client.DIARY_URL}/{diary_id}"
-    
+
     @staticmethod
-    def assignment_by_id(assignment_id: int):
+    def assignment_by_id(assignment_id: int) -> str:
         return f"{Client.HEAD_URL}/{assignment_id}"
 
 
@@ -56,13 +56,5 @@ class Admin:
     STORYBOOK_URL = f"{BASE}/storybook"
 
     @staticmethod
-    def assignment_by_id(assignment_id: int):
+    def assignment_by_id(assignment_id: int) -> str:
         return f"{Admin.HEAD_URL}/{assignment_id}"
-    
-
-    @staticmethod
-    def diary_by_id(diary_id: int):
-        return f"{Admin.DIARY_URL}/{diary_id}"
-    
-    
-    

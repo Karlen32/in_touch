@@ -17,16 +17,42 @@ UI-тесты для приложения INtouch (Selenium + pytest). Прое�
 - **`data/`** — тестовые тексты и константы.
 - **`utils/`** — конфиг (URL), учётные данные.
 
+## Установка
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+Chromedriver скачивается автоматически (Selenium Manager), отдельно ставить не нужно.
+
 ## Запуск тестов
 
 ```bash
-pytest tests/ -v
-# или отдельный файл:
-pytest tests/tests_login.py -v
-pytest tests/doctor/test_invite_clients.py -v
+pytest -v                              # все тесты (testpaths задан в pytest.ini)
+pytest tests/test_login.py -v          # отдельный файл
+HEADLESS=1 pytest                      # без окна браузера
 ```
 
-Для части тестов нужен предзаполненный `localstorage.json` (фикстура `driver_with_storage`). Создать его можно скриптом `save_cookies.py` (или аналогом сохранения localStorage).
+### Настройки через переменные окружения
+
+| Переменная | Назначение | По умолчанию |
+|---|---|---|
+| `INTOUCH_BASE_URL` | адрес стенда | `https://test24.intouch.care` |
+| `INTOUCH_DOCTOR_EMAIL` / `INTOUCH_DOCTOR_PASSWORD` | учётка врача | заглушки |
+| `INTOUCH_CLIENT_EMAIL` / `INTOUCH_CLIENT_PASSWORD` | учётка клиента | заглушки |
+| `HEADLESS` | `1` — запуск без окна браузера | выключено |
+| `INTOUCH_SKIP_HEALTHCHECK` | `1` — не проверять доступность стенда перед запуском | выключено |
+
+Перед запуском проверяется, отвечает ли стенд: если он недоступен, pytest сразу завершится с понятным сообщением, а не будет падать в каждом тесте по таймауту.
+
+При падении теста скриншот сохраняется в `screenshots/<имя_теста>.png`.
+
+Для части тестов нужен предзаполненный `localstorage.json` (фикстура `driver_with_storage`). Создать его можно скриптом `python save_cookies.py`.
+
+### Порядок тестов заданий
+
+`test_create_homework` → `test_edit_homework` → `test_delete_homework` зависят друг от друга: удаление ищет задание, созданное первым тестом (по началу заголовка, поэтому работает и после редактирования).
 
 ## Пример использования Page Object в тесте
 

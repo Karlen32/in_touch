@@ -1,12 +1,20 @@
-import time
-from selenium import webdriver
-from selenium.webdriver.chrome.service import Service
-from webdriver_manager.chrome import ChromeDriverManager
+"""Сохранить localStorage авторизованного врача в localstorage.json.
 
-URL = "https://test24.intouch.care"
+Запуск: python save_cookies.py — откроется браузер, войди вручную за 60 секунд.
+"""
+
+import time
+from pathlib import Path
+
+from selenium import webdriver
+
+from utils.config import Urls
+
+URL = Urls.BASE_URL
+OUTPUT_FILE = Path(__file__).resolve().parent / "localstorage.json"
 
 def main():
-    driver = webdriver.Chrome(service=Service(ChromeDriverManager().install()))
+    driver = webdriver.Chrome()
     try:
         driver.get(URL)
         print("Открылся браузер. Пройди онбординг или авторизацию вручную (у тебя 60 секунд)...")
@@ -21,8 +29,7 @@ def main():
         )
 
         # Сохраняем в файл
-        with open("localstorage.json", "w", encoding="utf-8") as f:
-            f.write(local_storage_data)
+        OUTPUT_FILE.write_text(local_storage_data, encoding="utf-8")
 
         print("✅ localStorage сохранён в localstorage.json")
     finally:

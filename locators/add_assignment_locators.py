@@ -13,11 +13,12 @@ class AddAssignmentLocators:
     # Поиск
     SEARCH_INPUT = (By.XPATH, "//input[contains(@placeholder, 'relevant keyword')]")
     SEARCH_BUTTON = (By.XPATH, "//button[.//p[normalize-space(text())='Search']]")
-    SEARCH_RESULT_IMAGE = ("css selector", "img[src*='unsplash.com']")
+    SEARCH_RESULT_IMAGE = (By.CSS_SELECTOR, "img[src*='unsplash.com']")
 
     # Dropdown’ы
-    TYPE_DROPDOWN = (By.XPATH, "//select[@required]")
-    LANGUAGE_DROPDOWN = (By.XPATH, "//select[@required and not(@multiple)]")
+    # Ищем select по его опциям: раньше оба локатора совпадали с первым <select required>
+    TYPE_DROPDOWN = (By.XPATH, "//select[option[@value='lesson']]")
+    LANGUAGE_DROPDOWN = (By.XPATH, "//select[option[@value='en']]")
     LANGUAGE_OPTION_ENGLISH = (By.XPATH, "//option[@value='en']")
     LANGUAGE_OPTION_FRENCH = (By.XPATH, "//option[@value='fr']")
 
@@ -40,27 +41,27 @@ class AddAssignmentLocators:
 
     # Поля для контента
     QUESTION_INPUT = (
-    "xpath",
-    "(//div[contains(@class,'DraftEditor-root')]//div[@contenteditable='true'])[1]"
+        By.XPATH,
+        "(//div[contains(@class,'DraftEditor-root')]//div[@contenteditable='true'])[1]"
     )
 
-    TEXT_INPUT = ("xpath",
+    TEXT_INPUT = (By.XPATH,
         "(//div[contains(@class,'DraftEditor-root')]//div[@contenteditable='true'])[2]"
     )
 
-    SINGLE_INPUT = ("xpath",
+    SINGLE_INPUT = (By.XPATH,
         "(//div[contains(@class,'DraftEditor-root')]//div[@contenteditable='true'])[3]"
     )
 
-    MULTIPLE_INPUT = ("xpath",
+    MULTIPLE_INPUT = (By.XPATH,
         "(//div[contains(@class,'DraftEditor-root')]//div[@contenteditable='true'])[4]"
     )
 
-    LINEAR_INPUT = ("xpath",
+    LINEAR_INPUT = (By.XPATH,
         "(//div[contains(@class,'DraftEditor-root')]//div[@contenteditable='true'])[5]"
     )
 
-    IMAGE_INPUT = ("xpath",
+    IMAGE_INPUT = (By.XPATH,
         "(//div[contains(@class,'DraftEditor-root')]//div[@contenteditable='true'])[6]"
     )
     
@@ -96,13 +97,8 @@ class AddAssignmentLocators:
     SAVE_AS_DRAFT_BUTTON = (By.XPATH, "//button[normalize-space(.)='Save as Draft']")
     SAVE_ICON_DISABLED = (By.XPATH,"//img[@alt='save' and contains(@class, 'header__icon-save-disabled')]")
     SAVE_ICON_ACTIVE = (By.XPATH,"//img[@alt='save' and not(contains(@class, 'header__icon-save-disabled'))]")
-    SUCCESS_TOAST = ("xpath", "//p[text()='Asad Vasad']")
 
 
     # Предпросмотр 
     CHANGE_VIEW_ICON_DISABLED = (By.XPATH,"//img[@alt='changeView' and contains(@class, 'header__icon-eye-disabled')]")
     CHANGE_VIEW_ICON_ACTIVE = (By.XPATH,"//img[@alt='changeView' and not(contains(@class, 'header__icon-eye-disabled'))]")
-    
-    # Нужно изменить путь к фотографии — сейчас указан путь на локальной машине автора
-    MY_IMAGE =  r"C:\Image_In_touch\asd.JPG"
-    MY_IMAGE_EDIT =  r"C:\Image_In_touch\dsa.JPG"

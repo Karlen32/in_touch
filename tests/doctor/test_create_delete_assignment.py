@@ -1,6 +1,5 @@
 """Тесты создания, редактирования и удаления заданий (Page Object)."""
 
-from locators.add_assignment_locators import AddAssignmentLocators
 from data.texts_add_assignment import AddAssignmentTexts
 from pages.doctor.add_assignment_page import AddAssignmentPage
 
@@ -8,7 +7,7 @@ from pages.doctor.add_assignment_page import AddAssignmentPage
 class TestCreateHomework:
     """Тесты заданий врача."""
 
-    def test_create_homework(self, add_assignment_page: AddAssignmentPage):
+    def test_create_homework(self, add_assignment_page: AddAssignmentPage, test_image: str):
         """Создание задания с разными типами вопросов и сохранение как черновик."""
         add_assignment_page.open_add_assignment_form()
         add_assignment_page.fill_title_and_description(
@@ -38,7 +37,7 @@ class TestCreateHomework:
         )
         add_assignment_page.add_image_question(
             AddAssignmentTexts.IMAGE_QUESTION,
-            AddAssignmentLocators.MY_IMAGE,
+            test_image,
         )
         add_assignment_page.wait_save_icon_active()
 
@@ -49,7 +48,7 @@ class TestCreateHomework:
         new_url = add_assignment_page.get_current_url()
         assert new_url != old_url, f"URL не изменился (остался {new_url})"
 
-    def test_edit_homework(self, add_assignment_page: AddAssignmentPage):
+    def test_edit_homework(self, add_assignment_page: AddAssignmentPage, test_image_edit: str):
         """Редактирование задания из My Tasks и сохранение."""
         add_assignment_page.open_my_tasks()
         add_assignment_page.click_edit_first_assignment()
@@ -59,7 +58,7 @@ class TestCreateHomework:
             AddAssignmentTexts.EDIT_DESCRIPTION,
         )
         add_assignment_page.search_and_select_image(AddAssignmentTexts.EDIT_SEARCH_KEYWORD)
-        add_assignment_page.select_type("exercise")
+        add_assignment_page.select_type(AddAssignmentTexts.EDIT_TYPE)
         add_assignment_page.select_language_french()
 
         add_assignment_page.append_open_question(AddAssignmentTexts.EDIT_OPEN_QUESTION)
@@ -81,7 +80,7 @@ class TestCreateHomework:
         )
         add_assignment_page.append_image_question_and_upload(
             AddAssignmentTexts.EDIT_IMAGE_QUESTION,
-            AddAssignmentLocators.MY_IMAGE_EDIT,
+            test_image_edit,
         )
 
         add_assignment_page.change_view_to_preview()
@@ -90,11 +89,12 @@ class TestCreateHomework:
         add_assignment_page.save_as_draft()
         add_assignment_page.wait_for_assignments_page()
 
-        assert "assignments" in add_assignment_page.get_current_url()
+        assert "/assignments" in add_assignment_page.get_current_url()
 
     def test_delete_homework(self, add_assignment_page: AddAssignmentPage):
         """Удаление задания по заголовку из My Tasks."""
         add_assignment_page.open_my_tasks()
-        add_assignment_page.wait_for_assignment_tiles(timeout=5)
-        title_text = "Daily English Practice — Lesson 1"
-        add_assignment_page.delete_assignment_by_title(title_text)
+        add_assignment_page.wait_for_assignment_tiles()
+        # По префиксу: после test_edit_homework к заголовку дописано " edited".
+        # Метод сам ждёт, пока карточка исчезнет, — иначе тест упадёт по таймауту.
+        add_assignment_page.delete_assignment_by_title(AddAssignmentTexts.TITLE)

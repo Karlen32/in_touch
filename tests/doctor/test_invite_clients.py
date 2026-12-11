@@ -1,6 +1,7 @@
 """Тесты приглашения, редактирования и удаления клиентов (Page Object)."""
 
 from data.texts_clients_page import ClientsPagetexts
+from helpers.generators import unique_email
 from pages.doctor.clients_page import DoctorClientsPage
 from utils.config import Doctor
 
@@ -13,7 +14,7 @@ class TestInviteClients:
         doctor_clients_page.open_clients_page()
         doctor_clients_page.create_client(
             ClientsPagetexts.FIRST_NAME_TEXT,
-            ClientsPagetexts.EMAIL_TEXT,
+            unique_email(),
         )
         doctor_clients_page.expect_on_clients_page()
         assert Doctor.CLIENTS_URL in doctor_clients_page.get_current_url()

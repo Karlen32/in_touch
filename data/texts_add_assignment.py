@@ -16,7 +16,7 @@ class AddAssignmentTexts:
     EDIT_SEARCH_KEYWORD = "animals"
 
 
-    # Тип задания    № Nbg pflfybz
+    # Тип задания
     TYPE = "lesson"
     # редактирование
     EDIT_TYPE = "exercise"
